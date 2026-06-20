@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simsa Play - Live Database Cloud Portal</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background-color: #0c0c0e; color: #ffffff; display: flex; justify-content: center; align-items: center; min-height: 100vh; padding: 20px; }
+        .web-container { width: 100%; max-width: 950px; background-color: #141416; border: 1px solid #232326; border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.7); }
+        
+        .navbar { background-color: #1a1a1e; padding: 20px 30px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #232326; }
+        .navbar h2 { color: #ff6600; font-size: 24px; font-weight: 800; }
+        .nav-links button { background-color: #232326; border: none; color: #fff; cursor: pointer; font-size: 14px; font-weight: 600; margin-left: 10px; padding: 10px 18px; border-radius: 8px; transition: 0.3s; }
+        .nav-links button:hover { background-color: #ff6600; }
+
+        .screen { padding: 40px; display: none; }
+        .active-screen { display: block; }
+
+        .wallet-banner { background: linear-gradient(135deg, #ff6600, #e64d00); padding: 30px; border-radius: 12px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+        .wallet-banner h1 { font-size: 38px; font-weight: 800; }
+
+        .shop-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px; margin-bottom: 35px; }
+        .shop-card { background-color: #1a1a1e; border: 1px solid #232326; padding: 20px; border-radius: 10px; text-align: center; }
+        .shop-card h4 { color: #ff6600; font-size: 20px; }
+
+        .tournament-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; }
+        .tournament-card { background-color: #1a1a1e; border: 1px solid #232326; border-radius: 12px; padding: 20px; border-top: 4px solid #ff6600; }
+
+        .btn { background-color: #ff6600; color: white; border: none; padding: 12px 20px; border-radius: 8px; cursor: pointer; font-weight: 700; width: 100%; }
+        .btn:hover { background-color: #e05500; }
+        .btn-small { padding: 6px 12px; font-size: 13px; width: auto; display: inline-block; margin-right: 5px; }
+        
+        .btn-approve { background-color: #10853f; }
+        .btn-approve:hover { background-color: #0c6630; }
+        .btn-reject { background-color: #d11313; }
+        .btn-reject:hover { background-color: #a30e0e; }
+
+        .input-group { margin-bottom: 20px; }
+        .input-group label { display: block; margin-bottom: 8px; font-size: 14px; color: #9b9ba3; }
+        .input-group input, .input-group select { width: 100%; padding: 12px; background-color: #1a1a1e; border: 1px solid #232326; color: white; border-radius: 8px; }
+
+        .log-item { background-color: #1a1a1e; padding: 15px; border-radius: 8px; margin-bottom: 10px; border: 1px solid #232326; display: flex; justify-content: space-between; align-items: center; }
+        .login-box { max-width: 400px; margin: 40px auto; background-color: #1a1a1e; border: 1px solid #232326; padding: 30px; border-radius: 12px; }
+        .auth-toggle { text-align: center; margin-top: 15px; font-size: 14px; color: #9b9ba3; cursor: pointer; }
+        .auth-toggle span { color: #ff6600; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="web-container">
+        <!-- Navigation Menu Bar -->
+        <div class="navbar" id="main-nav" style="display: none;">
+            <h2>Simsa Play</h2>
+            <div class="nav-links">
+                <button onclick="switchScreen('home')">🏠 Tournaments</button>
+                <button onclick="switchScreen('wallet')">💰 Wallet / Shop</button>
+                <button id="nav-admin-btn" style="display: none;" onclick="switchScreen('admin-dashboard')">⚙️ Admin Console</button>
+                <button onclick="logoutUser()" style="background-color: #ff3333;">🚪 Logout</button>
+            </div>
+        </div>
+
+        <!-- AUTH ENTRANCE GATE -->
+        <div id="auth-screen" class="screen active-screen">
+            <!-- Login -->
+            <div class="login-box" id="login-form-box">
+                <h3 style="margin-bottom: 20px; text-align: center; color: #ff6600; font-size: 24px;">Player Portal Entry</h3>
+                <div class="input-group">
+                    <label>Username or Admin Email</label>
+                    <input type="text" id="login-username" placeholder="Username or chsaadsajid141@gmail.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" placeholder="Enter password">
+                </div>
+                <button class="btn" onclick="processUserLogin()">Login</button>
+                <div class="auth-toggle" onclick="toggleAuthForms(true)">New Player? <span>Register Account</span></div>
+            </div>
+
+            <!-- Sign Up -->
+            <div class="login-box" id="signup-form-box" style="display: none;">
+                <h3 style="margin-bottom: 20px; text-align: center; color: #ff6600; font-size: 24px;">Create Profile</h3>
+                <div class="input-group">
+                    <label>Choose Unique Username</label>
+                    <input type="text" id="signup-username" placeholder="e.g., reyan_sajid">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="signup-password" placeholder="Create strong password">
+                </div>
+                <button class="btn" onclick="processUserRegister()">Register Account</button>
+                <div class="auth-toggle" onclick="toggleAuthForms(false)">Have an account? <span>Sign In</span></div>
+            </div>
+        </div>
+
+        <!-- HOME TOURNAMENTS FEED -->
+        <div id="home-screen" class="screen">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                <h2>Live Tournaments Feed</h2>
+                <span id="player-welcome-tag" style="color: #ff6600; font-weight: bold;"></span>
+            </div>
+            <div id="tournament-container" class="tournament-grid"></div>
+        </div>
+
+        <!-- SHOP & COIN WALLET -->
+        <div id="wallet-screen" class="screen">
+            <div class="wallet-banner">
+                <div>
+                    <p>Current Balance</p>
+                    <h1 id="balance-display">0 Coins</h1>
+                </div>
+            </div>
+
+            <div id="shop-section">
+                <h3 style="margin-bottom: 15px; color: #ff6600;">🛒 Top-Up Coin Shop</h3>
+                <div style="background-color: #1a1a1e; padding: 15px; border-radius: 8px; border: 1px dashed #ff6600; margin-bottom: 20px; font-size: 14px;">
+                    📢 <strong>Payment Verification Node:</strong> Send money to <strong>0300XXXXXXX</strong> (Reyan Sajid) and put details below.
+                </div>
+
+                <div class="shop-grid">
+                    <div class="shop-card"><h4>50 Coins</h4><p>Rs. 50</p><button class="btn btn-small" onclick="selectPackage(50, 50)">Order</button></div>
+                    <div class="shop-card"><h4>100 Coins</h4><p>Rs. 100</p><button class="btn btn-small" onclick="selectPackage(100, 100)">Order</button></div>
+                    <div class="shop-card"><h4>250 Coins</h4><p>Rs. 250</p><button class="btn btn-small" onclick="selectPackage(250, 250)">Order</button></div>
+                    <div class="shop-card"><h4>500 Coins</h4><p>Rs. 500</p><button class="btn btn-small" onclick="selectPackage(500, 500)">Order</button></div>
+                </div>
+
+                <div id="deposit-form" style="display: none; background-color: #1a1a1e; padding: 25px; border-radius: 12px; border: 1px solid #232326; margin-bottom: 40px;">
+                    <h4 style="margin-bottom: 15px; color: #ff6600;">Submit Verification Form</h4>
+                    <div class="input-group"><label>Selected Pack</label><input type="text" id="buy-coins-display" readonly></div>
+                    <div class="input-group"><label>Your EasyPaisa/JazzCash Account Phone Number</label><input type="text" id="buyer-phone" placeholder="e.g., 03001234567"></div>
+                    <div class="input-group"><label>Transaction ID (TID)</label><input type="text" id="buyer-tid" placeholder="Enter Transaction TID"></div>
+                    <div class="input-group">
+                        <label>Payment Method</label>
+                        <select id="buyer-method"><option value="EasyPaisa">EasyPaisa</option><option value="JazzCash">JazzCash</option></select>
+                    </div>
+                    <button class="btn" onclick="submitDepositRequest()">Submit Live Request</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MASTER CONTROL PANEL (ADMIN CONTROL ROOM) -->
+        <div id="admin-dashboard-screen" class="screen">
+            <h2 style="color: #ff6600; margin-bottom: 25px;">Live Cloud Administration</h2>
+            
+            <div style="background-color:#1a1a1e; padding:20px; border-radius:12px; margin-bottom:30px;">
+                <h3 style="margin-bottom:15px;">🚀 Post New Tournament</h3>
+                <div class="input-group"><label>Tournament Title</label><input type="text" id="t-title" placeholder="e.g., Free Fire Clash Squad"></div>
+                <div class="input-group"><label>Prize Pool (PKR)</label><input type="text" id="t-prize" placeholder="e.g., Rs. 2000"></div>
+                <div class="input-group"><label>Entry Fee (Coins)</label><input type="number" id="t-entry" placeholder="50"></div>
+                <div class="input-group"><label>Schedule Time</label><input type="text" id="t-time" placeholder="Tonight at 9:00 PM"></div>
+                <button class="btn" onclick="uploadTournament()">Push Tournament Online</button>
+            </div>
+
+            <!-- INCOMING COIN BUY REQUESTS WITH APPROVAL BUTTONS -->
+            <h2 style="color: #10853f; margin-bottom: 15px;">📥 Coin Deposit Requests (Action Required)</h2>
+            <div id="coin-logs-container"></div>
+        </div>
+    </div>
+
+    <script>
+        // ⚠️ STEP 4: PASTE YOUR FIREBASE URL HERE (Must end with /)
+        const FIREBASE_URL = "https://tournament-website-eb0da-default-rtdb.firebaseio.com/";
+
+        let currentUser = null;
+        let userCoins = 0;
+        let isAdminAuthenticated = false;
+        let selectedCoinsToBuy = 0;
+        let selectedPriceToBuy = 0;
+
+        function toggleAuthForms(showSignUp) {
+            document.getElementById('login-form-box').style.display = showSignUp ? 'none' : 'block';
+            document.getElementById('signup-form-box').style.display = showSignUp ? 'block' : 'none';
+        }
+
+        function sanitizePath(input) { return input.replace(/[\.\#\$\[\]\@]/g, "_"); }
+
+        // SIGN UP
+        async function processUserRegister() {
+            let userIn = document.getElementById('signup-username').value.trim().toLowerCase();
+            const passIn = document.getElementById('signup-password').value.trim();
+            if(!userIn || !passIn) return alert("Fill all fields!");
+            if(userIn === "chsaadsajid141@gmail.com") return alert("Admin email reserved!");
+
+            let safeNode = sanitizePath(userIn);
+            try {
+                const res = await fetch(`${FIREBASE_URL}users/${safeNode}.json`);
+                const existing = await res.json();
+                if(existing) return alert("Username already taken!");
+
+                await fetch(`${FIREBASE_URL}users/${safeNode}.json`, {
+                    method: 'PUT',
+                    body: JSON.stringify({ rawId: userIn, password: passIn, coins: 0 })
+                });
+                alert("Account Registered!");
+                loginUserSession(userIn, 0, false);
+            } catch(e) { alert("Cloud Connection Error!"); }
+        }
+
+        // LOGIN (Auto Detects Admin or Normal User)
+        async function processUserLogin() {
+            let userIn = document.getElementById('login-username').value.trim().toLowerCase();
+            const passIn = document.getElementById('login-password').value.trim();
+
+            if (userIn === "chsaadsajid141@gmail.com" && passIn === "layyah1990") {
+                isAdminAuthenticated = true;
+                loginUserSession("Admin Control", 99999, true);
+                return;
+            }
+
+            let safeNode = sanitizePath(userIn);
+            try {
+                const res = await fetch(`${FIREBASE_URL}users/${safeNode}.json`);
+                const userData = await res.json();
+                if(userData && userData.password === passIn) {
+                    loginUserSession(userData.rawId, userData.coins || 0, false);
+                } else { alert("❌ Wrong details!"); }
+            } catch(e) { alert("Database offline!"); }
+        }
+
+        function loginUserSession(username, coins, isAdmin) {
+            currentUser = username; userCoins = coins;
+            document.getElementById('main-nav').style.display = 'flex';
+            document.getElementById('player-welcome-tag').innerText = `ID: ${username.toUpperCase()}`;
+            if(isAdmin) {
+                document.getElementById('nav-admin-btn').style.display = 'block';
+                switchScreen('admin-dashboard');
+            } else {
+                document.getElementById('nav-admin-btn').style.display = 'none';
+                updateUIBalance();
+                switchScreen('home');
+                listenToCoinChanges(); // Live listen profile balance increments
+            }
+        }
+
+        function listenToCoinChanges() {
+            setInterval(async () => {
+                if(!currentUser || isAdminAuthenticated) return;
+                const res = await fetch(`${FIREBASE_URL}users/${sanitizePath(currentUser)}/coins.json`);
+                const latestCoins = await res.json();
+                if (latestCoins !== null) { userCoins = latestCoins; updateUIBalance(); }
+            }, 7000);
+        }
+
+        function logoutUser() { currentUser = null; switchScreen('auth'); document.getElementById('main-nav').style.display = 'none'; }
+        function updateUIBalance() { document.getElementById('balance-display').innerText = userCoins + " Coins"; }
+
+        function switchScreen(name) {
+            if (!currentUser && name !== 'auth') name = 'auth';
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active-screen'));
+            document.getElementById(`${name}-screen`).classList.add('active-screen');
+            if(name === 'home') fetchTournaments();
+            if(name === 'admin-dashboard') fetchCoinPurchaseLogs();
+        }
+
+        // POST TOURNAMENTS
+        async function uploadTournament() {
+            const title = document.getElementById('t-title').value;
+            const prize = document.getElementById('t-prize').value;
+            const entry = document.getElementById('t-entry').value;
+            const time = document.getElementById('t-time').value;
+
+            await fetch(`${FIREBASE_URL}tournaments.json`, {
+                method: 'POST',
+                body: JSON.stringify({ title, prize, entry: parseInt(entry), time })
+            });
+            alert("Match Broadcasted Live!");
+            switchScreen('home');
+        }
+
+        async function fetchTournaments() {
+            const container = document.getElementById('tournament-container');
+            const res = await fetch(`${FIREBASE_URL}tournaments.json`);
+            const data = await res.json();
+            container.innerHTML = '';
+            if(data) {
+                Object.keys(data).forEach(k => {
+                    let t = data[k];
+                    container.innerHTML += `<div class="tournament-card"><h3>${t.title}</h3><p>🏆 Prize: ${t.prize} | 💳 Fee: ${t.entry} Coins</p><br><button class="btn" onclick="joinMatch(${t.entry})">Register</button></div>`;
+                });
+            } else container.innerHTML = "No matches live.";
+        }
+
+        async function joinMatch(fee) {
+            if(userCoins >= fee) {
+                userCoins -= fee; updateUIBalance();
+                await fetch(`${FIREBASE_URL}users/${sanitizePath(currentUser)}/coins.json`, { method: 'PUT', body: JSON.stringify(userCoins) });
+                alert("Registered Successfully!");
+            } else alert("Low Balance! Please buy coins.");
+        }
+
+        function selectPackage(c, p) { selectedCoinsToBuy = c; selectedPriceToBuy = p; document.getElementById('buy-coins-display').value = `${c} Coins (Rs.${p})`; document.getElementById('deposit-form').style.display='block'; }
+
+        // BUY COINS REQUEST SUBMIT
+        async function submitDepositRequest() {
+            const phone = document.getElementById('buyer-phone').value;
+            const tid = document.getElementById('buyer-tid').value;
+            const method = document.getElementById('buyer-method').value;
+
+            await fetch(`${FIREBASE_URL}coin_purchases.json`, {
+                method: 'POST',
+                body: JSON.stringify({ user: currentUser, coins: selectedCoinsToBuy, price: selectedPriceToBuy, phone, tid, method, status: "Pending" })
+            });
+            alert("Request sent to Admin cloud panel!");
+            document.getElementById('deposit-form').style.display='none';
+        }
+
+        // ADMIN READS LIVE REQUESTS WITH APPROVE & REJECT ACTIONS
+        async function fetchCoinPurchaseLogs() {
+            const container = document.getElementById('coin-logs-container');
+            const res = await fetch(`${FIREBASE_URL}coin_purchases.json`);
+            const data = await res.json();
+            container.innerHTML = '';
+
+            if (data) {
+                Object.keys(data).forEach(key => {
+                    const r = data[key];
+                    if(r.status === "Pending") {
+                        container.innerHTML += `
+                            <div class="log-item">
+                                <div>
+                                    <strong>Player: ${r.user.toUpperCase()}</strong> ordered <strong>${r.coins} Coins</strong><br>
+                                    <span style="color:#aaa; font-size:13px;">${r.method} | No: ${r.phone} | TID: ${r.tid}</span>
+                                </div>
+                                <div>
+                                    <button class="btn btn-small btn-approve" onclick="approveCoins('${key}', '${r.user}', ${r.coins})">Approve ✅</button>
+                                    <button class="btn btn-small btn-reject" onclick="rejectCoins('${key}')">Reject ❌</button>
+                                </div>
+                            </div>
+                        `;
+                    }
+                });
+            } else container.innerHTML = "<p style='color:#aaa;'>Clean slate! No pending player requests.</p>";
+        }
+
+        // LIVE APPROVAL SYSTEM DETECTOR ACTION
+        async function approveCoins(requestId, playerUsername, coinAmount) {
+            let safeNode = sanitizePath(playerUsername);
+            
+            // 1. Get user's current coins from Cloud
+            const userRes = await fetch(`${FIREBASE_URL}users/${safeNode}/coins.json`);
+            let currentCoins = await userRes.json() || 0;
+            
+            // 2. Add new approved coins to existing balance
+            let totalNewCoins = currentCoins + coinAmount;
+            await fetch(`${FIREBASE_URL}users/${safeNode}/coins.json`, { method: 'PUT', body: JSON.stringify(totalNewCoins) });
+
+            // 3. Delete request from list after successful approval
+            await fetch(`${FIREBASE_URL}coin_purchases/${requestId}.json`, { method: 'DELETE' });
+            
+            alert(`Approved! Added ${coinAmount} coins to ${playerUsername}.`);
+            fetchCoinPurchaseLogs();
+        }
+
+        // REJECT ACTION
+        async function rejectCoins(requestId) {
+            await fetch(`${FIREBASE_URL}coin_purchases/${requestId}.json`, { method: 'DELETE' });
+            alert("Request Rejected & Deleted!");
+            fetchCoinPurchaseLogs();
+        }
+    </script>
+</body>
+</html>
